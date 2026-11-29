@@ -1,0 +1,24 @@
+
+(() => {
+  if (window.__RYAN_FLOW_AUTOMATOR_LOADED__) {
+    return;
+  }
+
+  window.__RYAN_FLOW_AUTOMATOR_LOADED__ = true;
+
+  console.info(
+    "RYAN FLOW AUTOMATOR: Extension loaded on Google Flow."
+  );
+
+  chrome.runtime.onMessage.addListener(
+    (message, sender, sendResponse) => {
+      if (message.type === "RYAN_FLOW_PING") {
+        sendResponse({
+          success: true,
+          status: "Google Flow tab connected",
+          url: window.location.href
+        });
+      }
+    }
+  );
+})();
