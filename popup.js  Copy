@@ -34,10 +34,49 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         status.textContent = "Connection test failed. Reload Google Flow.";
       }
-
     } catch (error) {
       status.textContent =
         "Not connected. Reload the Google Flow tab and try again.";
+    }
+  });
+
+  const detectButton = document.createElement("button");
+  detectButton.textContent = "DETECT PROMPT BOX";
+  detectButton.style.marginTop = "10px";
+  detectButton.style.background = "#2563eb";
+
+  connectButton.insertAdjacentElement("afterend", detectButton);
+
+  detectButton.addEventListener("click", async () => {
+    status.textContent = "Searching for Flow prompt box...";
+
+    try {
+      const tabs = await chrome.tabs.query({
+        active: true,
+        currentWindow: true
+      });
+
+      if (!tabs.length || !tabs[0].id) {
+        status.textContent = "No active tab found.";
+        return;
+      }
+
+      const response = await chrome.tabs.sendMessage(
+        tabs[0].id,
+        { type: "RYAN_FLOW_DETECT_PROMPT" }
+      );
+
+      if (response && response.success) {
+        status.textContent =
+          "Detection complete. Found " +
+          response.count +
+          " possible text boxes.";
+      } else {
+        status.textContent = "Prompt detection failed.";
+      }
+    } catch (error) {
+      status.textContent =
+        "Could not detect. Reload the Google Flow tab and try again.";
     }
   });
 });
