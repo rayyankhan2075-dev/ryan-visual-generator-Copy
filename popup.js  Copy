@@ -1,0 +1,43 @@
+
+document.addEventListener("DOMContentLoaded", () => {
+  const connectButton = document.getElementById("connect");
+  const status = document.getElementById("status");
+
+  connectButton.addEventListener("click", async () => {
+    status.textContent = "Checking Google Flow connection...";
+
+    try {
+      const tabs = await chrome.tabs.query({
+        active: true,
+        currentWindow: true
+      });
+
+      if (!tabs.length || !tabs[0].id) {
+        status.textContent = "No active browser tab found.";
+        return;
+      }
+
+      const tab = tabs[0];
+
+      if (!tab.url || !tab.url.startsWith("https://labs.google/")) {
+        status.textContent = "Please open a Google Flow tab first.";
+        return;
+      }
+
+      const response = await chrome.tabs.sendMessage(
+        tab.id,
+        { type: "RYAN_FLOW_PING" }
+      );
+
+      if (response && response.success) {
+        status.textContent = "Connected! Google Flow tab detected.";
+      } else {
+        status.textContent = "Connection test failed.";
+      }
+
+    } catch (error) {
+      status.textContent =
+        "Not connected. Reload the Google Flow tab and try again.";
+    }
+  });
+});
