@@ -6,9 +6,35 @@
 
   window.__RYAN_FLOW_AUTOMATOR_LOADED__ = true;
 
-  console.info(
-    "RYAN FLOW AUTOMATOR: Extension loaded on Google Flow."
-  );
+  console.info("RYAN FLOW AUTOMATOR: Loaded.");
+
+  function findPromptBoxes() {
+    const elements = document.querySelectorAll(
+      'textarea, input, [contenteditable="true"], [role="textbox"]'
+    );
+
+    return Array.from(elements)
+      .filter((element) => {
+        const rect = element.getBoundingClientRect();
+        const style = window.getComputedStyle(element);
+
+        return (
+          rect.width > 0 &&
+          rect.height > 0 &&
+          style.display !== "none" &&
+          style.visibility !== "hidden"
+        );
+      })
+      .map((element, index) => ({
+        number: index + 1,
+        tag: element.tagName,
+        placeholder:
+          element.getAttribute("placeholder") || "",
+        ariaLabel:
+          element.getAttribute("aria-label") || "",
+        role: element.getAttribute("role") || ""
+      }));
+  }
 
   chrome.runtime.onMessage.addListener(
     (message, sender, sendResponse) => {
@@ -17,6 +43,16 @@
           success: true,
           status: "Google Flow tab connected",
           url: window.location.href
+        });
+      }
+
+      if (message.type === "RYAN_FLOW_DETECT_PROMPT") {
+        const boxes = findPromptBoxes();
+
+        sendResponse({
+          success: true,
+          count: boxes.length,
+          boxes: boxes
         });
       }
     }
