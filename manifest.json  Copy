@@ -13,7 +13,8 @@
     "https://labs.google/*"
   ],
   "action": {
-    "default_title": "RYAN FLOW AUTOMATOR"
+    "default_title": "RYAN FLOW AUTOMATOR",
+    "default_popup": "popup.html"
   },
   "content_scripts": [
     {
