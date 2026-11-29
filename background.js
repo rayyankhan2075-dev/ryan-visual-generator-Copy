@@ -6,17 +6,49 @@ chrome.runtime.onInstalled.addListener(() => {
   console.log("RYAN FLOW AUTOMATOR background ready.");
 });
 
-chrome.runtime.onMessageExternal.addListener(
-  (message, sender, sendResponse) => {
-    const senderUrl = sender.url || "";
+function saveQueue(message, sendResponse) {
+  if (
+    !message.queue ||
+    !Array.isArray(message.queue.prompts) ||
+    message.queue.prompts.length === 0
+  ) {
+    sendResponse({
+      success: false,
+      message: "Queue is empty or invalid."
+    });
+    return;
+  }
 
-    if (!senderUrl.startsWith(WEBSITE_ORIGIN + "/") &&
-        senderUrl !== WEBSITE_ORIGIN) {
+  chrome.storage.local.set(
+    {
+      ryan_queue: message.queue,
+      ryan_queue_status: "queued",
+      ryan_queue_started_at: Date.now()
+    },
+    () => {
+      if (chrome.runtime.lastError) {
+        sendResponse({
+          success: false,
+          message: chrome.runtime.lastError.message
+        });
+        return;
+      }
+
       sendResponse({
-        success: false,
-        message: "Website not authorized."
+        success: true,
+        message: "Queue received and saved.",
+        total: message.queue.prompts.length
       });
-      return;
+    }
+  );
+}
+
+// Messages from website content script
+chrome.runtime.onMessage.addListener(
+  (message, sender, sendResponse) => {
+    if (message.type === "RYAN_QUEUE_START") {
+      saveQueue(message, sendResponse);
+      return true;
     }
 
     if (message.type === "RYAN_QUEUE_STATUS") {
@@ -33,33 +65,27 @@ chrome.runtime.onMessageExternal.addListener(
 
       return true;
     }
+  }
+);
+
+// Messages sent directly by the website
+chrome.runtime.onMessageExternal.addListener(
+  (message, sender, sendResponse) => {
+    const senderUrl = sender.url || "";
+
+    if (
+      !senderUrl.startsWith(WEBSITE_ORIGIN + "/") &&
+      senderUrl !== WEBSITE_ORIGIN
+    ) {
+      sendResponse({
+        success: false,
+        message: "Website not authorized."
+      });
+      return;
+    }
 
     if (message.type === "RYAN_QUEUE_START") {
-      if (!message.queue ||
-          !Array.isArray(message.queue.prompts) ||
-          message.queue.prompts.length === 0) {
-        sendResponse({
-          success: false,
-          message: "Queue is empty or invalid."
-        });
-        return;
-      }
-
-      chrome.storage.local.set(
-        {
-          ryan_queue: message.queue,
-          ryan_queue_status: "queued",
-          ryan_queue_started_at: Date.now()
-        },
-        () => {
-          sendResponse({
-            success: true,
-            message: "Queue received and saved.",
-            total: message.queue.prompts.length
-          });
-        }
-      );
-
+      saveQueue(message, sendResponse);
       return true;
     }
 
