@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const tab = tabs[0];
 
-      if (!tab.url || !tab.url.startsWith("https://labs.google/")) {
+      if (!tab.url || !tab.url.startsWith("https://flow.google.com/")) {
         status.textContent = "Please open a Google Flow tab first.";
         return;
       }
@@ -32,7 +32,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (response && response.success) {
         status.textContent = "Connected! Google Flow tab detected.";
       } else {
-        status.textContent = "Connection test failed.";
+        status.textContent = "Connection test failed. Reload Google Flow.";
       }
 
     } catch (error) {
