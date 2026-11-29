@@ -2,7 +2,7 @@
 {
   "manifest_version": 3,
   "name": "RYAN FLOW AUTOMATOR",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Connect RYAN VISUAL GENERATOR with Google Flow.",
   "permissions": [
     "activeTab",
@@ -10,8 +10,17 @@
     "tabs"
   ],
   "host_permissions": [
-    "https://flow.google.com/*"
+    "https://flow.google.com/*",
+    "https://ryan-visual-generator-copy-d7xqk3gdcvryzjybghcvkc.streamlit.app/*"
   ],
+  "externally_connectable": {
+    "matches": [
+      "https://ryan-visual-generator-copy-d7xqk3gdcvryzjybghcvkc.streamlit.app/*"
+    ]
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
   "action": {
     "default_title": "RYAN FLOW AUTOMATOR",
     "default_popup": "popup.html"
