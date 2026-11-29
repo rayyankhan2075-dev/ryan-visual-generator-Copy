@@ -6,16 +6,24 @@
   window.addEventListener("message", (event) => {
     const message = event.data;
 
-    if (!message || message.type !== "RYAN_WEBSITE_QUEUE_START") {
+    if (
+      !message ||
+      message.type !== "RYAN_WEBSITE_QUEUE_START"
+    ) {
       return;
     }
 
-    if (!message.queue || !Array.isArray(message.queue.prompts)) {
-      window.postMessage({
+    if (
+      !message.queue ||
+      !Array.isArray(message.queue.prompts) ||
+      message.queue.prompts.length === 0
+    ) {
+      event.source?.postMessage({
         type: "RYAN_WEBSITE_QUEUE_RESULT",
         success: false,
-        message: "Invalid queue."
-      }, "*");
+        message: "Queue is empty or invalid."
+      }, event.origin);
+
       return;
     }
 
@@ -25,14 +33,14 @@
     }, (response) => {
       const error = chrome.runtime.lastError;
 
-      window.postMessage({
+      event.source?.postMessage({
         type: "RYAN_WEBSITE_QUEUE_RESULT",
         success: !error && !!response?.success,
         message: error
           ? error.message
           : response?.message || "Queue transfer failed.",
         total: response?.total || 0
-      }, "*");
+      }, event.origin);
     });
   });
 
