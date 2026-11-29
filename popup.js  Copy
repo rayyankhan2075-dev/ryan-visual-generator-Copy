@@ -3,6 +3,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const connectButton = document.getElementById("connect");
   const status = document.getElementById("status");
 
+  const detectButton = document.createElement("button");
+  detectButton.textContent = "DETECT PROMPT BOX";
+  detectButton.style.marginTop = "10px";
+  detectButton.style.background = "#2563eb";
+
+  connectButton.insertAdjacentElement("afterend", detectButton);
+
   connectButton.addEventListener("click", async () => {
     status.textContent = "Checking Google Flow connection...";
 
@@ -17,38 +24,28 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      const tab = tabs[0];
-
-      if (!tab.url || !tab.url.startsWith("https://flow.google.com/")) {
+      if (!tabs[0].url?.startsWith("https://flow.google.com/")) {
         status.textContent = "Please open a Google Flow tab first.";
         return;
       }
 
       const response = await chrome.tabs.sendMessage(
-        tab.id,
+        tabs[0].id,
         { type: "RYAN_FLOW_PING" }
       );
 
-      if (response && response.success) {
-        status.textContent = "Connected! Google Flow tab detected.";
-      } else {
-        status.textContent = "Connection test failed. Reload Google Flow.";
-      }
+      status.textContent = response?.success
+        ? "Connected! Google Flow tab detected."
+        : "Connection test failed. Reload Google Flow.";
+
     } catch (error) {
-      status.textContent =
-        "Not connected. Reload the Google Flow tab and try again.";
+      status.textContent = "Not connected. Reload Google Flow.";
     }
   });
 
-  const detectButton = document.createElement("button");
-  detectButton.textContent = "DETECT PROMPT BOX";
-  detectButton.style.marginTop = "10px";
-  detectButton.style.background = "#2563eb";
-
-  connectButton.insertAdjacentElement("afterend", detectButton);
-
   detectButton.addEventListener("click", async () => {
-    status.textContent = "Searching for Flow prompt box...";
+    status.style.whiteSpace = "pre-wrap";
+    status.textContent = "Inspecting Flow text boxes...";
 
     try {
       const tabs = await chrome.tabs.query({
@@ -66,17 +63,29 @@ document.addEventListener("DOMContentLoaded", () => {
         { type: "RYAN_FLOW_DETECT_PROMPT" }
       );
 
-      if (response && response.success) {
-        status.textContent =
-          "Detection complete. Found " +
-          response.count +
-          " possible text boxes.";
-      } else {
-        status.textContent = "Prompt detection failed.";
+      if (!response?.success) {
+        status.textContent = "Detection failed.";
+        return;
       }
+
+      if (!response.boxes?.length) {
+        status.textContent = "No text boxes found.";
+        return;
+      }
+
+      status.textContent =
+        "FOUND " + response.count + " TEXT BOXES\n\n" +
+        response.boxes.map(box =>
+          "BOX " + box.number +
+          "\nType: " + box.tag +
+          "\nPlaceholder: " + (box.placeholder || "None") +
+          "\nLabel: " + (box.ariaLabel || "None") +
+          "\nRole: " + (box.role || "None")
+        ).join("\n\n");
+
     } catch (error) {
       status.textContent =
-        "Could not detect. Reload the Google Flow tab and try again.";
+        "Could not inspect. Reload Google Flow and try again.";
     }
   });
 });
