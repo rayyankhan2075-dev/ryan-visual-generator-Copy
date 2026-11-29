@@ -9,8 +9,6 @@ st.set_page_config(
     layout="wide"
 )
 
-EXTENSION_ID = "iinoknkfoimlclbacohnpggbpnpjdogc"
-
 st.title("🎨 RYAN VISUAL GENERATOR")
 st.caption("Bulk AI Visual Studio — Google Flow")
 
@@ -30,8 +28,7 @@ attach_tab, write_tab, settings_tab = st.tabs(
 
 with attach_tab:
     st.subheader("Character Reference")
-
-    st.write(f"Character reference for {profile}")
+    st.write(f"Upload the permanent character reference for {profile}.")
 
     character_image = st.file_uploader(
         "Upload one character reference image",
@@ -41,6 +38,11 @@ with attach_tab:
 
     if character_image:
         st.image(character_image, width=220)
+
+    st.info(
+        "Character references are currently held in this session. "
+        "Permanent saving will be added separately."
+    )
 
 with write_tab:
     st.subheader("Visual Prompts")
@@ -72,7 +74,6 @@ with write_tab:
     ]
 
     st.metric("TOTAL PROMPTS", len(prompts))
-
     st.caption("One paragraph separated by a blank line = one prompt.")
 
 with settings_tab:
@@ -104,7 +105,6 @@ with settings_tab:
     )
 
 st.divider()
-
 st.subheader("GENERATION DASHBOARD")
 
 col1, col2, col3 = st.columns(3)
@@ -119,7 +119,6 @@ with col3:
     st.metric("Remaining", len(prompts))
 
 st.divider()
-
 st.subheader("GOOGLE FLOW CONNECTION")
 
 if not prompts:
@@ -139,10 +138,10 @@ else:
         "total_prompts": len(prompts),
         "prompts": [
             {
-                "number": index + 1,
+                "number": i + 1,
                 "text": prompt
             }
-            for index, prompt in enumerate(prompts)
+            for i, prompt in enumerate(prompts)
         ]
     }
 
@@ -151,71 +150,63 @@ else:
         ensure_ascii=False
     ).replace("<", "\\u003c")
 
-    extension_id_json = json.dumps(EXTENSION_ID)
-
     html_code = """
     <div style="font-family:Arial,sans-serif;padding:8px;">
-      <button id="connect"
+      <button id="start"
         style="background:#2563eb;color:white;border:0;
         padding:13px 20px;border-radius:8px;width:100%;
         font-size:15px;font-weight:bold;cursor:pointer;">
         CONNECT & START GENERATION
       </button>
+
       <p id="status" style="font-size:14px;">
         Ready to connect with RYAN FLOW AUTOMATOR.
       </p>
     </div>
 
     <script>
-      const extensionId = EXTENSION_ID_PLACEHOLDER;
       const queue = QUEUE_PLACEHOLDER;
+      const status = document.getElementById("status");
+      const button = document.getElementById("start");
 
-      document.getElementById("connect").addEventListener(
-        "click", function () {
-          const status = document.getElementById("status");
-          status.textContent = "Connecting to extension...";
+      window.addEventListener("message", function(event) {
+        if (event.data &&
+            event.data.type === "RYAN_WEBSITE_QUEUE_RESULT") {
+          status.textContent = event.data.message;
 
-          if (!window.chrome || !chrome.runtime ||
-              !chrome.runtime.sendMessage) {
+          if (event.data.success) {
             status.textContent =
-              "Extension connection API is unavailable in this page.";
-            return;
+              "Queue received successfully! Total prompts: " +
+              event.data.total +
+              ". Image generation is not started yet.";
           }
 
-          chrome.runtime.sendMessage(
-            extensionId,
-            {
-              type: "RYAN_QUEUE_START",
-              queue: queue
-            },
-            function (response) {
-              if (chrome.runtime.lastError) {
-                status.textContent =
-                  "Connection failed: " +
-                  chrome.runtime.lastError.message;
-                return;
-              }
-
-              if (response && response.success) {
-                status.textContent =
-                  "Queue successfully sent! Total prompts: " +
-                  response.total +
-                  ". Automatic image generation is not started yet.";
-              } else {
-                status.textContent =
-                  response?.message || "Queue transfer failed.";
-              }
-            }
-          );
+          button.disabled = false;
         }
-      );
+      });
+
+      button.addEventListener("click", function() {
+        button.disabled = true;
+        status.textContent = "Sending queue to extension...";
+
+        window.parent.postMessage({
+          type: "RYAN_WEBSITE_QUEUE_START",
+          queue: queue
+        }, "*");
+
+        setTimeout(function() {
+          if (button.disabled) {
+            status.textContent =
+              "No response from extension. Check that the extension " +
+              "is enabled and the website tab has been refreshed.";
+            button.disabled = false;
+          }
+        }, 10000);
+      });
     </script>
     """
 
     html_code = html_code.replace(
-        "EXTENSION_ID_PLACEHOLDER",
-        extension_id_json
-    ).replace(
         "QUEUE_PLACEHOLDER",
         queue_json
     )
@@ -227,9 +218,9 @@ else:
     )
 
 st.info(
-    "This stage tests website-to-extension queue transfer. "
-    "Google Flow generation and automatic image downloads "
-    "will be developed and tested separately."
+    "This version tests website-to-extension queue transfer. "
+    "Automatic Google Flow generation and image downloads "
+    "are not implemented yet."
 )
 
-st.caption("RYAN VISUAL GENERATOR | Connection Test Version")
+st.caption("RYAN VISUAL GENERATOR | Website Bridge Test")
