@@ -1,0 +1,60 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RYAN FLOW AUTOMATOR</title>
+
+  <style>
+    body {
+      width: 320px;
+      padding: 18px;
+      font-family: Arial, sans-serif;
+      background: #ffffff;
+      color: #171717;
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 19px;
+    }
+
+    p {
+      font-size: 13px;
+      color: #666;
+    }
+
+    button {
+      width: 100%;
+      padding: 11px;
+      border: 0;
+      border-radius: 7px;
+      background: #171717;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #status {
+      margin-top: 14px;
+      padding: 10px;
+      border-radius: 7px;
+      background: #f1f1f1;
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+  <h2>RYAN FLOW AUTOMATOR</h2>
+
+  <p>Google Flow connection test</p>
+
+  <button id="connect">CHECK FLOW CONNECTION</button>
+
+  <div id="status">Waiting for connection...</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
